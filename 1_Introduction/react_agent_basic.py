@@ -1,14 +1,14 @@
 from langchain_google_genai import ChatGoogleGenerativeAI
 from dotenv import load_dotenv
 from langchain.agents import initialize_agent, tool
-from langchain_community.tools import TavilySearchResults
+from langchain_tavily import TavilySearch
 import datetime
 
 load_dotenv()
 
 llm = ChatGoogleGenerativeAI(model="gemini-1.5-pro")
 
-search_tool = TavilySearchResults(search_depth="basic")
+search_tool = TavilySearch(search_depth="basic")
 
 @tool
 def get_system_time(format: str = "%Y-%m-%d %H:%M:%S"):
@@ -18,8 +18,13 @@ def get_system_time(format: str = "%Y-%m-%d %H:%M:%S"):
     formatted_time = current_time.strftime(format)
     return formatted_time
 
+@tool
+def tavily_search_tool(query: str) -> str:
+    """Search the web using tavily and gives the result"""
+    return search_tool.run(query)
 
-tools = [search_tool, get_system_time]
+
+tools = [tavily_search_tool, get_system_time]
 
 agent = initialize_agent(tools=tools, llm=llm, agent="zero-shot-react-description", verbose=True)
 
