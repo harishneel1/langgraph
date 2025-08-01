@@ -30,11 +30,11 @@ graph.set_entry_point(GENERATE)
 
 def should_continue(state):
     if (len(state) > 6):
-        return END 
+        return "__end__" 
     return REFLECT
 
 
-graph.add_conditional_edges(GENERATE, should_continue)
+graph.add_conditional_edges(GENERATE, should_continue, path_map = {"reflect" : REFLECT, "__end__" : END})
 graph.add_edge(REFLECT, GENERATE)
 
 app = graph.compile()
